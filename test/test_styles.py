@@ -9,6 +9,17 @@ from xlsx2csv import Sheet, SharedStrings, Styles, Workbook, XlsxValueError
 
 
 class StylesTests(unittest.TestCase):
+    def test_boolean_cells_accept_text_and_numeric_values(self):
+        xml = b'''<worksheet><sheetData><row r="1">
+<c r="A1" t="b"><v>true</v></c><c r="B1" t="b"><v>0</v></c>
+<c r="C1" t="b"><v>false</v></c><c r="D1" t="b"><v>1</v></c>
+<c r="E1" t="str"><v>false</v></c>
+</row></sheetData></worksheet>'''
+        sheet = Sheet(Workbook(), SharedStrings(), Styles(), io.BytesIO(xml))
+        output = io.StringIO()
+        sheet.to_csv(csv.writer(output, lineterminator='\n'))
+        self.assertEqual(output.getvalue(), 'TRUE,FALSE,FALSE,TRUE,false\n')
+
     def test_ignore_percentage_keeps_small_and_high_precision_values(self):
         styles = Styles()
         styles.parse(io.BytesIO(b'''<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
